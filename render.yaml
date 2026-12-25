@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: 10ban-beasts-online
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ece9e4">
+<title>10반 짐승들 온라인</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="site-header">
+    <div><div class="eyebrow">CLASS 10 · ONLINE CARD BATTLE</div><h1>10반 짐승들</h1><div class="subtitle">일곱 명의 전사, 하나의 전장</div></div>
+    <div class="header-pill"><span class="live-dot"></span><span id="connectionLabel">서버 연결 전</span></div>
+  </header>
+
+  <main>
+    <section id="connectScreen" class="screen connect-layout">
+      <div class="hero-copy">
+        <div class="small-kicker">TURN-BASED MULTIPLAYER</div>
+        <h2>친구를 모아<br><em>전장을 시작하자.</em></h2>
+        <p>닉네임으로 접속하고 초대 코드 하나로 최대 7명이 함께 플레이할 수 있어.</p>
+        <div class="feature-row"><span>최대 7명</span><span>캐릭터 전용 카드 105장</span><span>PC · 모바일</span></div>
+      </div>
+      <div class="connect-card">
+        <div class="card-heading"><span class="tiny-label">PLAYER ENTRY</span><h3>게임 접속</h3></div>
+        <label for="nickname">닉네임</label><input id="nickname" maxlength="12" placeholder="닉네임 입력" autocomplete="nickname">
+        <label for="serverAddress">서버 주소</label><input id="serverAddress" class="server-input" autocomplete="url">
+        <div class="connect-actions"><button id="createRoom" class="btn btn-primary">방 만들기</button><button id="toggleJoin" class="btn btn-light">초대 코드 참가</button></div>
+        <div id="joinArea" class="join-area hidden"><label for="roomCode">6자리 초대 코드</label><input id="roomCode" maxlength="6" placeholder="예: A7K9PQ"><button id="joinRoom" class="btn btn-dark">방 참가하기</button></div>
+        <p id="connectMessage" class="notice" aria-live="polite">닉네임을 입력하고 방을 만들거나 친구의 코드를 입력해.</p>
+      </div>
+    </section>
+
+    <section id="lobbyScreen" class="screen hidden">
+      <div class="section-top">
+        <div><div class="tiny-label">PRIVATE BATTLE ROOM</div><h2>전투 대기실</h2><p>참가한 사람은 캐릭터를 하나씩 선택해. 캐릭터는 중복 선택할 수 없어.</p></div>
+        <div class="invite-box"><span>초대 코드</span><strong id="inviteCode">------</strong><button id="copyCode" class="btn btn-light btn-small">코드 복사</button></div>
+      </div>
+      <div class="lobby-grid">
+        <div class="roster-card">
+          <div class="card-heading"><h3>플레이어 <span id="playerCount">0</span><small>/ 7</small></h3><span class="tiny-label">ROOM MEMBERS</span></div>
+          <div id="lobbyRoster" class="lobby-roster"></div>
+          <div class="lobby-actions"><button id="startGame" class="btn btn-primary" disabled>전투 시작</button><button id="leaveRoom" class="btn btn-light">나가기</button></div>
+          <p id="lobbyMessage" class="notice">최소 2명, 최대 7명까지 참가할 수 있어.</p>
+        </div>
+        <div class="character-card">
+          <div class="card-heading"><h3>캐릭터 선택</h3><span class="tiny-label">CHOOSE YOUR FIGHTER</span></div>
+          <div id="characterGrid" class="character-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="battleScreen" class="screen hidden">
+      <div class="battle-topbar">
+        <div class="round-badge"><strong id="roundLabel">ROUND 1</strong><span>/</span><b id="turnLabel">내 턴</b></div>
+        <div class="top-stats"><span>덱 <b id="deckCount">0</b></span><span>버린 카드 <b id="discardCount">0</b></span><button id="exitGame" class="icon-btn" title="나가기">×</button></div>
+      </div>
+      <div class="board-wrap">
+        <div class="board-grid" id="boardGrid">
+          <div class="seat-slot slot-tl" id="seat0"></div><div class="seat-slot slot-tm" id="seat1"></div><div class="seat-slot slot-tr" id="seat2"></div>
+          <div class="seat-slot slot-ml" id="seat3"></div><div class="seat-slot slot-mr" id="seat4"></div><div class="seat-slot slot-bm" id="seat5"></div>
+          <div class="center-arena">
+            <div class="arena-orbit orbit-one"></div><div class="arena-orbit orbit-two"></div>
+            <div class="arena-emblem">✦</div>
+            <div class="arena-status"><span class="tiny-label">BATTLE FIELD</span><strong id="arenaHeadline">전투 준비</strong><span id="arenaSub">카드를 선택해 행동하세요.</span></div>
+            <div id="attackTrack" class="attack-track hidden"><span id="attackFrom">공격</span><b>➜</b><span id="attackTo">대상</span></div>
+            <div class="last-card" id="lastCard"><span>✧</span><b>10반 짐승들</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="self-area">
+        <div class="self-profile" id="selfProfile"></div>
+        <div class="hand-area">
+          <div class="hand-heading"><div><span class="tiny-label">YOUR HAND</span><strong>내 손패 <span id="handCount">0</span></strong></div><span id="actionHint" class="action-hint">내 턴에 카드를 선택해.</span></div>
+          <div id="handCards" class="hand-cards"></div>
+        </div>
+        <div class="action-area">
+          <label for="targetSelect">공격 대상</label><select id="targetSelect"></select>
+          <button id="playCard" class="btn btn-play" disabled>▣ 카드 사용</button>
+          <button id="endTurn" class="btn btn-end" disabled>⌛ 턴 종료</button>
+        </div>
+      </div>
+      <div class="battle-footer">
+        <div class="battle-log"><div class="log-heading">전투 기록</div><div id="battleLog"></div></div>
+        <div class="element-legend"><span class="attack-key">● 공격</span><span class="defense-key">● 방어</span><span class="special-key">● 특수</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="defenseModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-panel defense-panel">
+    <div class="modal-kicker">DEFENSE PHASE</div><h2 id="defenseTitle">공격받았습니다!</h2><p id="defenseDescription"></p>
+    <div id="defenseOptions" class="defense-options"></div>
+    <button id="skipDefense" class="btn btn-end">방어하지 않고 공격 받기</button>
+  </div>
+</div>
+<div id="winnerModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-panel winner-panel"><div class="winner-icon">♛</div><div class="modal-kicker">BATTLE FINISHED</div><h2 id="winnerTitle">승리!</h2><p id="winnerDescription"></p><button id="returnLobby" class="btn btn-primary">대기실로 돌아가기</button></div>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -432,6 +432,7 @@ function renderBattle() {
   renderDefenseModal();
 }
 
+// public/app.js -> renderDefenseModal() 함수 전체 교체
 function renderDefenseModal() {
   const pending = gameState.pending;
   const defending = pending?.currentTargetId === myId;
@@ -440,8 +441,21 @@ function renderDefenseModal() {
     return;
   }
   const attack = gameState.players.find(p => p.id === pending.attackerId);
-  $("defenseTitle").textContent = "공격받았습니다!";
-  $("defenseDescription").textContent = `${attack?.nickname || pending.attackerName}의 ${pending.cardName} 공격입니다. 방어 카드를 선택하거나 피해를 받으세요.`;
+  const attackerName = attack?.nickname || pending.attackerName;
+  const pierceNote = pending.pierce ? ` · 보호막 ${pending.pierce} 무시` : "";
+
+  $("defenseTitle").textContent = `${pending.cardIcon || "⚔"} ${pending.cardName}`;
+  $("defenseDescription").innerHTML = `
+    <div class="incoming-attack-box">
+      <div class="incoming-attack-meta">
+        <span><strong>${escapeHtml(attackerName)}</strong>의 공격</span>
+        <span class="incoming-dmg-badge">${pending.damage} 데미지${pierceNote}</span>
+      </div>
+      <div class="incoming-attack-desc">${escapeHtml(pending.cardDesc || "")}</div>
+    </div>
+    방어 카드를 선택하거나 그대로 피해를 받으세요.
+  `;
+
   const defenses = hand.map((card, index) => ({ card, index })).filter(x => x.card.type === "defense");
   ui.defenseOptions.innerHTML = defenses.length
     ? defenses.map(x => `<button class="defense-choice" data-defense="${x.index}">${x.card.icon} ${escapeHtml(x.card.name)}<small>${escapeHtml(x.card.desc)}</small></button>`).join("")
@@ -451,8 +465,6 @@ function renderDefenseModal() {
   });
   ui.defenseModal.classList.remove("hidden");
 }
-$("skipDefense").onclick = () => send("defend", { cardIndex: -1 });
-
 function renderWinner() {
   const winner = gameState.players.find(p => p.id === gameState.winnerId);
   $("winnerTitle").textContent = winner ? `${winner.nickname} 승리!` : "무승부!";

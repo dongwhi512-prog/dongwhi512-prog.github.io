@@ -1,4 +1,3 @@
-
 import express from "express";
 import http from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -342,7 +341,6 @@ function applySelfEffects(room, p, card) {
 }
 function releaseStealthIfNeeded(room, p) {
   if (!p.status.hiddenActive) return false;
-  // 서준의 다음 턴이 시작될 때 은신 해제
   if (p.status.hiddenOwnerTurn) {
     p.status.hiddenOwnerTurn = false;
     return false;
@@ -729,7 +727,6 @@ function playCard(room, player, msg) {
     player.status.weak = 0;
   }
 
-  // 방어 카드가 필요 없는 순수 상태이상/탈취 효과 카드(예: 어둠의 지배, 치명적인 매혹, 보이지 않는 손, 그림자 교환 등)는 즉시 적용
   const needsDefensePrompt = (card.damage || 0) > 0 || (card.pierce || 0) > 0;
   if (!needsDefensePrompt) {
     const results = targetIds

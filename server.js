@@ -1,6 +1,4 @@
-### 2. `server.js`
 
-```javascript
 import express from "express";
 import http from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";

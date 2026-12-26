@@ -354,6 +354,7 @@ function renderBattle() {
     $("arenaSub").textContent = myTurn ? "손패에서 카드를 골라 사용하거나 턴을 종료하세요." : "다른 플레이어의 행동을 기다리는 중";
     $("lastCard").innerHTML = `<span>✧</span><b>10반 짐승들</b>`;
   }
+
   let mobilePlayers = document.querySelector(".opponents-mobile");
   if (!mobilePlayers) {
     mobilePlayers = document.createElement("div");

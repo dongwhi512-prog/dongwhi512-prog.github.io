@@ -118,6 +118,8 @@ function publicState(room, forPlayer) {
     cardIcon: room.pending.card.icon,
     cardDesc: room.pending.card.desc,
     cardType: room.pending.card.type,
+    damage: room.pending.damage || 0,
+    pierce: room.pending.card.pierce || 0,
     isAoE: room.pending.isAoE,
     currentTargetId: room.pending.targets[room.pending.index],
     targetName: findPlayer(room, room.pending.targets[room.pending.index])?.nickname || "",

@@ -341,19 +341,23 @@ function renderShowcase(showcase) {
 }
 
 function renderBattle() {
-  if (pending) {
-    const pierceText = pending.pierce ? ` · 보호막 ${pending.pierce} 무시` : "";
-    $("arenaHeadline").textContent = `${pending.cardIcon || "⚔"} ${pending.cardName} (${pending.damage} 데미지)`;
-    $("arenaSub").textContent = `${pending.attackerName} → ${target?.nickname || pending.targetName}${pierceText} · 방어 대기`;
-    $("attackTrack").classList.toggle("hidden", hasShowcase);
-    $("attackFrom").textContent = pending.attackerName;
-    $("attackTo").textContent = `${target?.nickname || pending.targetName} (-${pending.damage})`;
-    $("lastCard").innerHTML = `<span>${pending.cardIcon || "⚔"}</span><b>${escapeHtml(pending.cardName)}</b>`;
-  } else {
-    $("arenaHeadline").textContent = myTurn ? "내 행동 차례" : current ? `${current.nickname}의 차례` : "전투";
-    $("arenaSub").textContent = myTurn ? "손패에서 카드를 골라 사용하거나 턴을 종료하세요." : "다른 플레이어의 행동을 기다리는 중";
-    $("lastCard").innerHTML = `<span>✧</span><b>10반 짐승들</b>`;
-  }
+  const me = gameState.players.find(p => p.id === myId);
+  const current = gameState.players.find(p => p.id === gameState.currentTurnId);
+  $("roundLabel").textContent = `ROUND ${gameState.round}`;
+  $("turnLabel").textContent = current ? (current.id === myId ? "내 턴" : `${current.nickname}의 턴`) : "대기";
+  $("deckCount").textContent = gameState.deckCount;
+  $("discardCount").textContent = gameState.discardCount;
+
+  const opponents = gameState.players.filter(p => p.id !== myId);
+  const slotIds = ["seat0", "seat1", "seat2", "seat3", "seat4", "seat5"];
+  const revealedId = activeShowcase?.kind === "stealthExpired" ? activeShowcase.actorId : null;
+
+  slotIds.forEach((id, i) => {
+    const opp = opponents[i];
+    $(id).innerHTML = opp
+      ? playerCard(opp, opp.id === gameState.currentTurnId, opp.id === revealedId)
+      : "";
+  });
 
   let mobilePlayers = document.querySelector(".opponents-mobile");
   if (!mobilePlayers) {
@@ -384,11 +388,12 @@ function renderBattle() {
   $("attackTrack").classList.toggle("hidden", hasShowcase || !pending);
 
   if (pending) {
-    $("arenaHeadline").textContent = `${pending.cardName} 공격`;
-    $("arenaSub").textContent = `${pending.attackerName} → ${target?.nickname || pending.targetName} · 방어 대기`;
+    const pierceText = pending.pierce ? ` · 보호막 ${pending.pierce} 무시` : "";
+    $("arenaHeadline").textContent = `${pending.cardIcon || "⚔"} ${pending.cardName} (${pending.damage} 데미지)`;
+    $("arenaSub").textContent = `${pending.attackerName} → ${target?.nickname || pending.targetName}${pierceText} · 방어 대기`;
     $("attackFrom").textContent = pending.attackerName;
-    $("attackTo").textContent = target?.nickname || pending.targetName;
-    $("lastCard").innerHTML = `<span>⚔</span><b>${escapeHtml(pending.cardName)}</b>`;
+    $("attackTo").textContent = `${target?.nickname || pending.targetName} (-${pending.damage})`;
+    $("lastCard").innerHTML = `<span>${pending.cardIcon || "⚔"}</span><b>${escapeHtml(pending.cardName)}</b>`;
   } else {
     $("arenaHeadline").textContent = myTurn ? "내 행동 차례" : current ? `${current.nickname}의 차례` : "전투";
     $("arenaSub").textContent = myTurn ? "손패에서 카드를 골라 사용하거나 턴을 종료하세요." : "다른 플레이어의 행동을 기다리는 중";
@@ -432,7 +437,6 @@ function renderBattle() {
   renderDefenseModal();
 }
 
-// public/app.js -> renderDefenseModal() 함수 전체 교체
 function renderDefenseModal() {
   const pending = gameState.pending;
   const defending = pending?.currentTargetId === myId;
@@ -465,6 +469,8 @@ function renderDefenseModal() {
   });
   ui.defenseModal.classList.remove("hidden");
 }
+$("skipDefense").onclick = () => send("defend", { cardIndex: -1 });
+
 function renderWinner() {
   const winner = gameState.players.find(p => p.id === gameState.winnerId);
   $("winnerTitle").textContent = winner ? `${winner.nickname} 승리!` : "무승부!";
